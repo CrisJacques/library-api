@@ -18,7 +18,9 @@ Este arquivo reúne anotações úteis para entendimento e consulta futura refer
 
 ### Criando containeres a partir de imagens
 - Exemplo de linha de comando para o Postgres:
-  ```docker run --name librarydb -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_USER=postgres -e POSTGRES_DB=library postgres:19.0```
+```
+docker run --name librarydb -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_USER=postgres -e POSTGRES_DB=library postgres:19.0
+```
   - A linha de comando acima é composta dos seguintes parâmetros:
     - `name`: nome do container que será criado
     - `p`: porta a ser exposta (mais detalhes abaixo)
@@ -26,4 +28,61 @@ Este arquivo reúne anotações úteis para entendimento e consulta futura refer
     - O último parâmetro é o nome da imagem a partir da qual o container será criado (também disponível na documentação do postgres no Docker Hub)
   - Na linha de comando acima, o `5432:5432` significa que a porta 5432 do container (número da direita) será espelhada na porta 5432 da máquina host (a máquina local). O número da esquerda pode ser qualquer porta da máquina local que esteja livre, mas o número da direita sempre deve ser 5432, que é a porta oficial do Postgres.
 - Exemplo de linha de comando para o Pgadmin (client oficial do Postgres):
-```docker run --name pgadmin4 -p 15432:80 -e PGADMIN_DEFAULT_EMAIL=admin@admin.com -e PGADMIN_DEFAULT_PASSWORD=admin dpage/pgadmin4:9.19.0```
+```
+docker run --name pgadmin4 -p 15432:80 -e PGADMIN_DEFAULT_EMAIL=admin@admin.com -e PGADMIN_DEFAULT_PASSWORD=admin dpage/pgadmin4:9.19.0
+```
+
+### Parando, iniciando e listando containers
+- Parando um container:
+```
+docker stop <nome_do_container>
+```
+por exemplo: 
+```
+docker stop pgadmin4
+```
+- Iniciando um container:
+```
+docker start <nome_do_container>
+```
+por exemplo: 
+```
+docker start pgadmin4
+```
+- Listando todos os containers, inclusive os que estão parados:
+```
+docker ps -a
+```
+
+### Criando uma network para conectar os containers
+- Motivação: fazer os containers se enxergarem para que possam se comunicar.
+- É preciso fazer isso porque simplesmente expor as aplicações que estão dentro dos containers em portas no host não será suficiente para fazer os containers se comunicarem. 
+  - Por exemplo, se temos um container que possui o Postgres que está rodando na porta 5432 do Host e temos um Pgadmin que está rodando na porta 15432 do mesmo Host, isso não significa que as duas aplicações irão se comunicar naturalmente. Um fato que comprova isso é quando configuramos no Pgadmin o endereço do banco ao qual queremos conectar como localhost:5432 ocorre erro ao tentar estabelecer conexão porque o Pgadmin assume que localhost é o próprio container do Pgadmin, ao invés de ser o Host.
+- A network que será criada para permitir a comunicação dos containeres deve ser criada antes dos containeres em si serem criados. Se eles já foram criados, devem ser parados com o `docker stop` e depois removidos com `docker container rm <nome_do_container>`. Por exemplo:
+```
+docker stop pgadmin4
+docker container rm pgadmin4
+```
+- Criando a network:
+```
+docker network create <nome_da_network>
+```
+Por exemplo:
+```
+docker network create library-network
+```
+Feito isso, basta criar o container normalmente, apenas adicionando o parâmetro `--network` com o nome da network criada logo antes do nome da imagem. Por exemplo:
+```
+docker run --name librarydb -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_USER=postgres -e POSTGRES_DB=library --network library-network postgres:19.0
+```
+
+- Agora que os containers estão se comunicando através da network criada dentro do Docker, é possível configurar o `Pgadmin` para se comunicar com o banco que está no container `librarydb`. Para isso, na aba `Connection`, o host deve ser o nome do container onde está o banco e a porta deve ser a porta de dentro do container onde está o banco (número da direita do comando `docker run` acima).
+
+### Executando containers em modo background (não precisa manter o prompt aberto)
+- Para executar os containers em modo background, basta adicionar `-d` na linha de comando logo antes do nome da imagem no comando `docker run`.
+
+### Verificando se uma porta está livre
+```
+netstat -aof | findstr 5432
+```
+
