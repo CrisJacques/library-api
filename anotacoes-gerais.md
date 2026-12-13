@@ -19,14 +19,14 @@ Este arquivo reúne anotações úteis para entendimento e consulta futura refer
 ### Criando containeres a partir de imagens
 - Exemplo de linha de comando para o Postgres:
 ```
-docker run --name librarydb -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_USER=postgres -e POSTGRES_DB=library postgres:19.0
+docker run --name librarydb -p 5433:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_USER=postgres -e POSTGRES_DB=library postgres:19.0
 ```
   - A linha de comando acima é composta dos seguintes parâmetros:
     - `name`: nome do container que será criado
     - `p`: porta a ser exposta (mais detalhes abaixo)
     - `e`: variáveis de ambiente (um para cada variável a ser definida. Os nomes das variáveis e seus significados estão na documentação do postgres no Docker Hub)
     - O último parâmetro é o nome da imagem a partir da qual o container será criado (também disponível na documentação do postgres no Docker Hub)
-  - Na linha de comando acima, o `5432:5432` significa que a porta 5432 do container (número da direita) será espelhada na porta 5432 da máquina host (a máquina local). O número da esquerda pode ser qualquer porta da máquina local que esteja livre, mas o número da direita sempre deve ser 5432, que é a porta oficial do Postgres.
+  - Na linha de comando acima, o `5433:5432` significa que a porta 5432 do container (número da direita) será espelhada na porta 5433 da máquina host (a máquina local). O número da esquerda pode ser qualquer porta da máquina local que esteja livre, mas o número da direita sempre deve ser 5432, que é a porta oficial do Postgres.
 - Exemplo de linha de comando para o Pgadmin (client oficial do Postgres):
 ```
 docker run --name pgadmin4 -p 15432:80 -e PGADMIN_DEFAULT_EMAIL=admin@admin.com -e PGADMIN_DEFAULT_PASSWORD=admin dpage/pgadmin4:9.19.0
@@ -82,7 +82,22 @@ docker run --name librarydb -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGR
 - Para executar os containers em modo background, basta adicionar `-d` na linha de comando logo antes do nome da imagem no comando `docker run`.
 
 ### Verificando se uma porta está livre
+O comando abaixo vai informar detalhes de quem está ocupando a porta, caso esteja ocupada. Se não retornar nada, a porta está livre.
 ```
 netstat -aof | findstr 5432
 ```
+------------------------------------------------------------------------------------------------------------------
+## Spring Data JPA
+### Anotações JPA nas classes
+`@Entity`: Obrigatória para avisar que está sendo feito um mapeamento de entidade JPA. Se colocar só @Table não vai
+funcionar.
 
+`@Table`: É opcional, se colocar só @Entity vai funcionar. Através da anotação @Table é possível modificar algumas
+propriedades da entidade (por exemplo, o nome da tabela a ser criada no banco de dados).
+
+`@Column`: É opcional, sempre que anotamos uma classe com @Entity o Spring Data JPA já sabe que cada
+atributo da classe será uma coluna na tabela. Essa anotação é usada para customizar algumas propriedades das
+colunas. Por padrão, o nome do atributo será o nome da coluna correspondente no banco de dados, se quisermos alterar isso basta usar o campo `name` dentro de @Column.
+
+### Construtores, Getters e Setters
+Para que o Spring Data JPA consiga criar e manipular as entidades, as classes de entidade precisam possuir getters, setters e um construtor vazio. Os Getters e Setters podem ser criados manualmente ou gerados pelo Lombok. Para ter o construtor vazio, não é preciso fazer nada, pois quando não declaramos um construtor na classe o Java já sabe que deve existir um construtor vazio. Caso em algum momento seja necessário criar um construtor que não seja vazio, aí sim será preciso declarar explicitamente um construtor vazio.
