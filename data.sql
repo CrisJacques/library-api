@@ -11,7 +11,7 @@ create table livro(
     titulo varchar(150) not null,
     data_publicacao date not null,
     genero varchar(30) not null,
-    preco numeric(18,2) not null,
+    preco numeric(18,2),
     id_autor uuid not null references autor(id),
     constraint chk_genero check (genero in ('FICCAO', 'FANTASIA', 'MISTERIO', 'ROMANCE', 'BIOGRAFIA', 'CIENCIA'))
 );

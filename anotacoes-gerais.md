@@ -101,3 +101,74 @@ colunas. Por padrão, o nome do atributo será o nome da coluna correspondente n
 
 ### Construtores, Getters e Setters
 Para que o Spring Data JPA consiga criar e manipular as entidades, as classes de entidade precisam possuir getters, setters e um construtor vazio. Os Getters e Setters podem ser criados manualmente ou gerados pelo Lombok. Para ter o construtor vazio, não é preciso fazer nada, pois quando não declaramos um construtor na classe o Java já sabe que deve existir um construtor vazio. Caso em algum momento seja necessário criar um construtor que não seja vazio, aí sim será preciso declarar explicitamente um construtor vazio.
+
+### Declarando atributos monetários
+É possível usar `Double` ou `BigDecimal` como tipo. O `BigDecimal` tem uma precisão maior, sendo mais indicado para campos monetários.
+
+Exemplo de declaração na classe:
+```java
+@Column(nullable = false, precision = 18, scale = 2)
+private BigDecimal preco;
+```
+É equivalente ao seguinte no banco de dados:
+```sql
+preco numeric(18,2) not null
+```
+Ou seja, o `preco` terá 18 posições, onde 2 serão decimais (16 casas antes da vírgula e 2 depois).
+
+### Relacionamentos entre entidades
+- Como saber se uso @OneToMany ou @ManyToOne?
+  - Levar em conta sempre a seguinte lógica:
+    - Primeiro a situação da classe atual
+    - Depois a situação do atributo com o qual estamos fazendo o relacionamento
+  - Por exemplo: Autores x Livros
+```java
+public class Livro {
+
+    //<... código da classe>
+
+    @ManyToOne // Muitos livros (esta classe) para um autor (atributo da chave estrangeira)
+    @JoinColumn(name = "id_autor") // O JoinColumn é a anotação que dá nome a colunas que fazem relacionamento entre entidades
+    private Autor autor; // Como está sendo feito um mapeamento objeto relacional, devemos indicar um objeto aqui, ao invés do id do autor
+}
+```
+Na outra classe:
+```java
+public class Autor {
+
+    //<... código da classe>
+
+    /**
+     * Dentro do mappedBy vai o nome do atributo que referencia esta classe na outra classe do relacionamento.
+     * O mappedBy indica que este atributo não é uma coluna na tabela que representa esta classe, ele apenas faz o
+     * relacionamento entre as duas entidades.
+     */
+    @OneToMany(mappedBy = "autor") // Um autor (esta classe) pode ter muitos livros (atributo)
+    private List<Livro> livros;
+}
+```
+
+### Declarando atributos que aceitam apenas valores específicos
+- Neste caso, devemos usar enums e a anotação `@Enumarated`. Segue um exemplo:
+```java
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30, nullable = false)
+    private GeneroLivro genero;
+```
+- Obs.: evitar usar `EnumType.ORDINAL`, porque ele guarda no banco de dados a posição do valor no Enum ao invés do valor em String. Isso é perigoso porque se um dia for alterada a ordem dos elementos no enum, o banco de dados ficará todo bagunçado. A boa prática é sempre usar `EnumType.STRING`.
+
+
+
+------------------------------------------------------------------------------------------------------------------
+## Lombok
+### Anotação @Data do Lombok
+- Essa anotação engloba várias outras:
+  - @Getter
+  - @Setter
+  - @EqualsAndHashCode
+  - @ToString
+  - @RequiredArgsConstructor (gera construtor com todos os atributos `final`)
+
+### Outras anotações do Lombok
+- NoArgsConstructor (gera construtor sem argumentos)
+- AllArgsConstructor (gera construtor com todos os atributos da classe)
