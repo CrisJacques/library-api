@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -26,5 +27,13 @@ public class Autor {
 
     @Column(name = "nacionalidade", length = 50, nullable = false)
     private String nacionalidade;
+
+    /**
+     * Dentro do mappedBy vai o nome do atributo que referencia esta classe na outra classe do relacionamento.
+     * O mappedBy indica que este atributo não é uma coluna na tabela que representa esta classe, ele apenas faz o
+     * relacionamento entre as duas entidades.
+     */
+    @OneToMany(mappedBy = "autor") // Um autor (esta classe) pode ter muitos livros (atributo)
+    private List<Livro> livros;
 
 }
