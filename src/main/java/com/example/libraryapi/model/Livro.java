@@ -3,6 +3,7 @@ package com.example.libraryapi.model;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -28,7 +29,7 @@ public class Livro {
     private GeneroLivro genero;
 
     @Column(precision = 18, scale = 2)
-    private Double preco;
+    private BigDecimal preco;
 
     @ManyToOne // Muitos livros (esta classe) para um autor (atributo da chave estrangeira)
     @JoinColumn(name = "id_autor") // O JoinColumn é a anotação que dá nome a colunas que fazem relacionamento entre

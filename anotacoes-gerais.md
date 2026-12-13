@@ -157,7 +157,18 @@ public class Autor {
 ```
 - Obs.: evitar usar `EnumType.ORDINAL`, porque ele guarda no banco de dados a posição do valor no Enum ao invés do valor em String. Isso é perigoso porque se um dia for alterada a ordem dos elementos no enum, o banco de dados ficará todo bagunçado. A boa prática é sempre usar `EnumType.STRING`.
 
-
+### Fazendo o JPA atualizar o banco conforme vamos desenvolvendo, sem precisar executar SQL
+- No `application.yaml`, adicionar a propriedade:
+```yaml
+  jpa:
+    hibernate:
+      ddl-auto: update
+```
+- Além do `update`, existem outras estratégias:
+  - `none`: não faz nada no banco, atualizações nas tabelas nós mesmos temos que fazer via SQL
+  - `create-drop`: quando a aplicação sobe, cria tudo do banco e quando derrubamos a aplicação, faz drop do banco (bom para uso em testes)
+- Obs.: o `ddl-auto` não é recomendado usar em produção, inclusive há empresas que bloqueiam esse tipo de comando, permitindo apenas aos DBAs executarem DDLs. O `ddl-auto` é mais indicado para estudos.
+  - DDL significa Data Definition Language, que é a linguagem que cria e altera as estruturas do banco de dados (bancos, tabelas, etc).
 
 ------------------------------------------------------------------------------------------------------------------
 ## Lombok
