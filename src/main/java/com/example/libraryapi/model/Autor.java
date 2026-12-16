@@ -3,6 +3,7 @@ package com.example.libraryapi.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.UUID;
 @Table(name = "autor", schema = "public")
 @Getter
 @Setter
+@ToString
 public class Autor {
 
     @Id
@@ -33,7 +35,8 @@ public class Autor {
      * O mappedBy indica que este atributo não é uma coluna na tabela que representa esta classe, ele apenas faz o
      * relacionamento entre as duas entidades.
      */
-    @OneToMany(mappedBy = "autor") // Um autor (esta classe) pode ter muitos livros (atributo)
+    //@OneToMany(mappedBy = "autor") // Um autor (esta classe) pode ter muitos livros (atributo)
+    @Transient
     private List<Livro> livros;
 
 }
