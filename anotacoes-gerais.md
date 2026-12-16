@@ -170,6 +170,14 @@ public class Autor {
 - Obs.: o `ddl-auto` não é recomendado usar em produção, inclusive há empresas que bloqueiam esse tipo de comando, permitindo apenas aos DBAs executarem DDLs. O `ddl-auto` é mais indicado para estudos.
   - DDL significa Data Definition Language, que é a linguagem que cria e altera as estruturas do banco de dados (bancos, tabelas, etc).
 
+### Método save no Spring Data JPA
+- Tanto para criar registros quanto para salvar, devemos usar o mesmo método: `save`. O Spring Data JPA sabe se é pra criar um novo registro ou atualizar um existente pela presença ou não do id no objeto passado como parâmetro.
+
+### Anotação @Transient
+A anotação `@Transient` no Spring Data JPA serve para indicar que um atributo de uma entidade não deve ser persistido no banco de dados.
+
+Em outras palavras, o JPA ignora esse atributo durante as operações de persistência e recuperação da entidade.
+
 ------------------------------------------------------------------------------------------------------------------
 ## Lombok
 ### Anotação @Data do Lombok
@@ -183,3 +191,8 @@ public class Autor {
 ### Outras anotações do Lombok
 - NoArgsConstructor (gera construtor sem argumentos)
 - AllArgsConstructor (gera construtor com todos os atributos da classe)
+
+------------------------------------------------------------------------------------------------------------------
+## Testes no Spring
+- A anotação `@SpringBootTest` faz o Spring subir o contexto para executar os testes (a mesma coisa que a classe que tem o método `main` faz). Ela deve ser colocada em cada classe de testes.
+- Em cada método que será um teste devemos adicionar a anotação `@Test`.
