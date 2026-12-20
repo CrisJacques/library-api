@@ -35,8 +35,7 @@ public class Autor {
      * O mappedBy indica que este atributo não é uma coluna na tabela que representa esta classe, ele apenas faz o
      * relacionamento entre as duas entidades.
      */
-    //@OneToMany(mappedBy = "autor") // Um autor (esta classe) pode ter muitos livros (atributo)
-    @Transient
+    @OneToMany(mappedBy = "autor") // Um autor (esta classe) pode ter muitos livros (atributo)
     private List<Livro> livros;
 
 }
