@@ -1,0 +1,97 @@
+package com.example.libraryapi.repository;
+
+import com.example.libraryapi.model.Autor;
+import com.example.libraryapi.model.GeneroLivro;
+import com.example.libraryapi.model.Livro;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+
+@SpringBootTest
+class LivroRepositoryTest {
+
+    @Autowired
+    LivroRepository repository;
+
+    @Autowired
+    AutorRepository autorRepository;
+
+    @Test
+    void salvarTest(){
+        Livro livro = new Livro();
+        livro.setIsbn("90887-84874");
+        livro.setPreco(BigDecimal.valueOf(100));
+        livro.setGenero(GeneroLivro.FICCAO);
+        livro.setTitulo("UFO");
+        livro.setDataPublicacao(LocalDate.of(1980, 1, 2));
+
+        var autorId = UUID.fromString("cbf92981-f0d0-496b-9ae4-2484ca0430d4");
+        Autor autor = autorRepository.findById(autorId).orElse(null);
+
+        livro.setAutor(autor);
+
+        repository.save(livro);
+    }
+
+    @Test
+    void salvarCascadeTest(){
+        Livro livro = new Livro();
+        livro.setIsbn("90887-84875");
+        livro.setPreco(BigDecimal.valueOf(101));
+        livro.setGenero(GeneroLivro.BIOGRAFIA);
+        livro.setTitulo("A vida de Maria");
+        livro.setDataPublicacao(LocalDate.of(1999, 12, 8));
+
+        Autor autor = new Autor();
+        autor.setNome("João");
+        autor.setNacionalidade("Brasileira");
+        autor.setDataNascimento(LocalDate.of(1957, 4, 30));
+
+        livro.setAutor(autor);
+
+        repository.save(livro); // Não precisa chamar o repository do Autor para salvá-lo porque a relação entre
+        // autor e livro foi configurada como cascade.ALL na classe do livro
+    }
+
+    @Test
+    void atualizarAutorDoLivro(){
+        var livroParaAtualizar =
+                repository.findById(UUID.fromString("d0cbc7f2-a42a-4161-a57a-1d251d1359e6")).orElse(null);
+
+        var autor = autorRepository.findById(UUID.fromString("cbf92981-f0d0-496b-9ae4-2484ca0430d4")).orElse(null);
+
+        if(autor != null && livroParaAtualizar != null){
+            livroParaAtualizar.setAutor(autor);
+            repository.save(livroParaAtualizar);
+        } else {
+            throw new RuntimeException("Livro e/ou autor não encontrado.");
+        }
+
+    }
+
+    @Test
+    void deletar(){
+        UUID id = UUID.fromString("d0cbc7f2-a42a-4161-a57a-1d251d1359e6");
+        repository.deleteById(id);
+    }
+
+    @Test
+    @Transactional
+    void buscarLivroTest(){
+        UUID id = UUID.fromString("c080a0fd-24a9-4068-8164-44cff19ebbd5");
+        Livro livro = repository.findById(id).orElse(null);
+
+        System.out.println("Livro:");
+        System.out.println(livro.getTitulo());
+
+        System.out.println("Autor:");
+        System.out.println(livro.getAutor().getNome());
+
+    }
+
+}
