@@ -31,7 +31,12 @@ public class Livro {
     @Column(precision = 18, scale = 2)
     private BigDecimal preco;
 
-    @ManyToOne // Muitos livros (esta classe) para um autor (atributo da chave estrangeira)
+    /**
+     * Muitos livros (esta classe) para um autor (atributo da chave estrangeira)
+     */
+    @ManyToOne(
+            //cascade = CascadeType.ALL,
+            fetch = FetchType.LAZY)
     @JoinColumn(name = "id_autor") // O JoinColumn é a anotação que dá nome a colunas que fazem relacionamento entre
     // entidades
     private Autor autor; // Como está sendo feito um mapeamento objeto relacional, devemos indicar um objeto aqui, ao
