@@ -148,6 +148,28 @@ public class Autor {
 }
 ```
 
+### Fetch type (trazer ou não imediatamente as entidades relacionadas)
+- Para relações `ManyToOne`, o fetch type padrão é o `FetchType.EAGER`, que significa por exemplo que quando um livro for carregado do banco de dados, o autor já vem junto.
+- Porém, em alguns casos isso pode não ser interessante, pois a entidade pode ter vários relacionamentos, e carregar todos eles pode tornar a consulta pesada.
+- Para esses casos, a alternativa é o `FetchType.LAZY`, que no caso do exemplo do livro não vai trazer o autor quando um livro for consultado. Ou seja, nesse caso não será feito o `join` com as tabelas dos relacionamentos.
+- Quando o `FetchType.LAZY` é configurado, o código da consulta permanece o mesmo do caso do `FetchType.EAGER`, mas precisamos anotar o método onde estão as consultas com a anotação `@Transactional` do Spring, para que as consultas sejam feitas dentro da mesma transação, para não dar `LazyInitializationException`. Segue um exemplo:
+```java
+@Test
+@Transactional
+void buscarLivroTest(){
+    UUID id = UUID.fromString("c080a0fd-24a9-4068-8164-44cff19ebbd5");
+    Livro livro = repository.findById(id).orElse(null);
+
+    System.out.println("Livro:");
+    System.out.println(livro.getTitulo());
+
+    System.out.println("Autor:");
+    System.out.println(livro.getAutor().getNome());
+
+}
+```
+- No caso acima, o autor do livro só vai ser buscado quando necessário, ou seja, nessa linha: `System.out.println(livro.getAutor().getNome());`
+
 ### Declarando atributos que aceitam apenas valores específicos
 - Neste caso, devemos usar enums e a anotação `@Enumarated`. Segue um exemplo:
 ```java
@@ -178,6 +200,18 @@ A anotação `@Transient` no Spring Data JPA serve para indicar que um atributo 
 
 Em outras palavras, o JPA ignora esse atributo durante as operações de persistência e recuperação da entidade.
 
+### Operações em Cascade
+- Quando duas entidades tem relacionamento, é possível habilitar o cascade para todas ou algumas operações, para evitar ter que fazer operações em uma entidade e depois fazer na outra separadamente (como por exemplo, criar uma e só depois criar a outra, ou deletar uma e só depois deletar a outra). Dessa forma, é possível fazer as operações necessárias em ambas entidades em uma única operação. O cascade é configurado na anotação que descreve a natureza do relacionamento. Por exemplo:
+
+```java
+@ManyToOne(cascade = CascadeType.ALL)
+@JoinColumn(name = "id_autor")
+private Autor autor;
+```
+
+- Feito isso, quando criarmos um livro e associarmos a um autor que também será criado, não precisaremos chamar explicitamente o repository do Autor para salvá-lo no banco e depois chamar o repository do Livro para salvá-lo no banco. Como o Autor está em cascata com o Livro, basta chamar o repository do livro que ele vai salvar o próprio Livro e o Autor em cascata.
+- Apesar de simplificar um pouco o código, raramente se usa a opção cascade porque ela é perigosa: por exemplo, a exclusão de um livro pode causar a exclusão de um autor, o que pode não ser um comportamento desejado e levar a uma série de problemas em produção. Dessa forma, o mais comum é não usar o cascade e aplicar manualmente as operações em cada uma das entidades de um relacionamento.
+
 ------------------------------------------------------------------------------------------------------------------
 ## Lombok
 ### Anotação @Data do Lombok
@@ -194,5 +228,7 @@ Em outras palavras, o JPA ignora esse atributo durante as operações de persist
 
 ------------------------------------------------------------------------------------------------------------------
 ## Testes no Spring
-- A anotação `@SpringBootTest` faz o Spring subir o contexto para executar os testes (a mesma coisa que a classe que tem o método `main` faz). Ela deve ser colocada em cada classe de testes.
+- A anotação `@SpringBootTest` faz o Spring subir o contexto para executar os testes e poder injetar as dependências (a mesma coisa que a classe que tem o método `main` faz). Ela deve ser colocada em cada classe de testes.
 - Em cada método que será um teste devemos adicionar a anotação `@Test`.
+- Nem classes nem métodos de teste precisam ter o modificador `public`, pois as classes não serão instanciadas, apenas iremos executar testes com elas.
+- Uma forma fácil de criar as classes de testes correspondentes às classes que queremos testar é usar a opção `Create test` que tem no menu com lâmpada quando colocamos o mouse sobre o nome da classe
