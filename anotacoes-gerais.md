@@ -149,10 +149,15 @@ public class Autor {
 ```
 
 ### Fetch type (trazer ou não imediatamente as entidades relacionadas)
-- Para relações `ManyToOne`, o fetch type padrão é o `FetchType.EAGER`, que significa por exemplo que quando um livro for carregado do banco de dados, o autor já vem junto.
-- Porém, em alguns casos isso pode não ser interessante, pois a entidade pode ter vários relacionamentos, e carregar todos eles pode tornar a consulta pesada.
-- Para esses casos, a alternativa é o `FetchType.LAZY`, que no caso do exemplo do livro não vai trazer o autor quando um livro for consultado. Ou seja, nesse caso não será feito o `join` com as tabelas dos relacionamentos.
-- Quando o `FetchType.LAZY` é configurado, o código da consulta permanece o mesmo do caso do `FetchType.EAGER`, mas precisamos anotar o método onde estão as consultas com a anotação `@Transactional` do Spring, para que as consultas sejam feitas dentro da mesma transação, para não dar `LazyInitializationException`. Segue um exemplo:
+#### Relações ManyToOne
+- Para relações `ManyToOne` (por exemplo livro x autor, onde vários livros tem o mesmo autor), o fetch type padrão é o `FetchType.EAGER`, que significa por exemplo que quando um livro for carregado do banco de dados, o autor já vem junto (ou seja, será feito o `join` entre as tabelas).
+
+#### Relações OneToMany
+- Para relações `OneToMany` (por exemplo, um autor tem vários livros), o fetch type padrão é o `FetchType.LAZY`, que significa por exemplo que quando um autor for carregado do banco de dados, os seus livros são serão carregados junto de cara, eles serão carregados apenas quando necessário.
+- Ou seja, nesse caso não será feito o `join` com as tabelas dos relacionamentos, o que evita que a consulta fique muito pesada.
+
+#### Uso da anotação @Transactional nos casos de carregamento lazy de entidades relacionadas
+- Quando o `FetchType.LAZY` é configurado, o código da consulta pode permanecer o mesmo do caso do `FetchType.EAGER`, mas nesse caso precisamos anotar o método onde estão as consultas com a anotação `@Transactional` do Spring, para que as consultas sejam feitas dentro da mesma transação, para não dar `LazyInitializationException`. Segue um exemplo:
 ```java
 @Test
 @Transactional
@@ -169,6 +174,47 @@ void buscarLivroTest(){
 }
 ```
 - No caso acima, o autor do livro só vai ser buscado quando necessário, ou seja, nessa linha: `System.out.println(livro.getAutor().getNome());`
+- Caso não seja desejado usar a anotação `@Transactional`, por exemplo para poder ter mais controle sobre a busca das informações, será necessário buscar manualmente os dados da entidade relacionada. Segue abaixo uma comparação usando e não usando a anotação `@Transactional`:
+- Usando `@Transactional`:
+```java
+@Test
+@Transactional
+void listarLivrosAutorTransactional(){
+    var id = UUID.fromString("ed27c00f-f796-46d7-974c-599411f9ea45");
+    var autor = repository.findById(id).get();
+    autor.getLivros().forEach(System.out::println);
+}
+```
+- Carregando manualmente as entidades relacionadas (ou seja, chamando explicitamente o repository e inserindo os resultados no objeto da entidade relacionada criado anteriormente):
+```java
+@Test
+void listarLivrosAutor(){
+    var id = UUID.fromString("ed27c00f-f796-46d7-974c-599411f9ea45");
+    var autor = repository.findById(id).get();
+
+    List<Livro> livrosLista = livroRepository.findByAutor(autor);
+    autor.setLivros(livrosLista);
+
+    autor.getLivros().forEach(System.out::println);
+}
+```
+
+### Query Methods (métodos que fazem buscas fora das já fornecidas pelo Spring Data JPA)
+- Por padrão, o Spring Data JPA fornece alguns métodos de busca mais básicos, como o `findById` e o `findAll`. Caso seja necessário fazer busca por outros meios, é preciso criar Query Methods dentro do Repository.
+- Por exemplo, digamos que existe uma entidade `Livro`, e que um de seus atributos seja o `autor`. Para possibilitar a busca de livros por autor, devemos fazer:
+```java
+public interface LivroRepository extends JpaRepository<Livro, UUID> {
+
+    // Query Method
+    List<Livro> findByAutor(Autor autor);
+
+}
+```
+- A construção do Query Method segue a seguinte lógica:
+```
+findBy + nome do atributo com inicial maiúscula, para respeitar o padrão camelCase
+```
+
 
 ### Declarando atributos que aceitam apenas valores específicos
 - Neste caso, devemos usar enums e a anotação `@Enumarated`. Segue um exemplo:
