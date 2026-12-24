@@ -214,6 +214,26 @@ public interface LivroRepository extends JpaRepository<Livro, UUID> {
 ```
 findBy + nome do atributo com inicial maiúscula, para respeitar o padrão camelCase
 ```
+- Também é possível criar Query Methods que fazem buscas por mais de um parâmetro. No exemplo abaixo, é feita a busca de livros por título e preço:
+```java
+List<Livro> findByTituloAndPreco(String titulo, BigDecimal preco);
+```
+- A construção segue a mesma lógica anterior, apenas adiciona `And` entre os atributos, sempre respeitando o padrão camelCase.
+- Além disso, é possível criar consultas com `Or` ao invés de `And` (ou seja, serão retornados resultados que correspondam a pelo menos um dos critérios mencionados). Por exemplo:
+```java
+List<Livro> findByTituloOrIsbn(String titulo, String isbn);
+```
+- Também é possível criar consultas que combinem `And` e `Or`, sempre respeitando o padrão camelCase.
+- Nos exemplos acima, está sendo retornado `List<Livro>`, mas também existem outras opções de retorno, por exemplo:
+  - `Optional<Livro>`, pois pode ser que a consulta não retore resultados;
+  - `Livro`, caso se tenha certeza de que a busca vai retornar só um resultado.
+- O Spring Data JPA aceita todos esses retornos acima, cabe ao desenvolvedor escolher o mais adequado.
+- Na documentação do Spring Data JPA, na seção de Query Methods, há um detalhamento maior de todas as possibilidades de consultas que podem ser feitas.
+- Além do `And` e do `Or`, há uma série de outras palavras chave que podem ser usadas para as consultas, por exemplo `Between`:
+```java
+// select * from livro where data_publicacao between ? and ?
+List<Livro> findByDataPublicacaoBetween(LocalDate inicio, LocalDate fim);
+```
 
 
 ### Declarando atributos que aceitam apenas valores específicos
