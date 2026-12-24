@@ -2,6 +2,7 @@ package com.example.libraryapi.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -9,6 +10,8 @@ import java.util.UUID;
 
 @Entity
 @Data
+@ToString(exclude = "autor") // Isso é importante para evitar StackOverflowError ao usar o ToString, pois o livro tem
+// seu autor, mas o autor tem livros e vira um loop infinito
 public class Livro {
 
     @Id
