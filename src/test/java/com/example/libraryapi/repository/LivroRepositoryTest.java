@@ -25,11 +25,11 @@ class LivroRepositoryTest {
     @Test
     void salvarTest(){
         Livro livro = new Livro();
-        livro.setIsbn("90887-84874");
-        livro.setPreco(BigDecimal.valueOf(100));
-        livro.setGenero(GeneroLivro.FICCAO);
-        livro.setTitulo("UFO");
-        livro.setDataPublicacao(LocalDate.of(1980, 1, 2));
+        livro.setIsbn("90887-84879");
+        livro.setPreco(BigDecimal.valueOf(100.99));
+        livro.setGenero(GeneroLivro.CIENCIA);
+        livro.setTitulo("UFO Parte 2");
+        livro.setDataPublicacao(LocalDate.of(1990, 1, 2));
 
         var autorId = UUID.fromString("cbf92981-f0d0-496b-9ae4-2484ca0430d4");
         Autor autor = autorRepository.findById(autorId).orElse(null);
@@ -148,6 +148,16 @@ class LivroRepositoryTest {
     void listarPorGeneroQueryParamPositionalParameters(){
         var resultado = repository.buscarPorGeneroPositionalParameters(GeneroLivro.FICCAO, "dataPublicacao");
         resultado.forEach(System.out::println);
+    }
+
+    @Test
+    void deletarPorGenero(){
+        repository.deleteByGenero(GeneroLivro.CIENCIA);
+    }
+
+    @Test
+    void atualizarDataPublicacao(){
+        repository.updateDataPublicacao("90887-84874", LocalDate.of(1981, 2, 3));
     }
 
 }

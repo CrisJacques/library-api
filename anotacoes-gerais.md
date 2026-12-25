@@ -286,6 +286,25 @@ List<Livro> buscarPorGenero(@Param("nomedoParametro") GeneroLivro generoLivro,
 List<Livro> buscarPorGeneroPositionalParameters(GeneroLivro generoLivro, String nomePropriedade);
 ```
 
+### Utilizando JPQL e anotação @Query para fazer update e delete no banco
+- A sintaxe no caso de update e delete também é bastante similar ao SQL, porém além da anotação `@Query`, também é preciso usar as anotações `@Modifying` e `@Transactional` no caso de update e delete.
+  - A anotação `@Modifying` é necessária para avisar ao JPA que se trata de uma instrução de alteração no banco de dados, porque senão ele encara como consulta e dá erro.
+  - A anotação `@Transactional` é necessária porque para operações de alterações no banco de dados é preciso abrir uma transação, algo que nas consultas não é necessário.
+- Assim como no caso de consultas, no update e delete também é possível escolher entre named e positional parameters. Segue um exemplo usando positional parameters:
+```java
+@Modifying
+@Transactional
+@Query("delete from Livro where genero = ?1")
+void deleteByGenero(GeneroLivro genero);
+```
+- Segue mais um exemplo, agora de update:
+```java
+@Modifying
+@Transactional
+@Query("update Livro set dataPublicacao = ?2 where isbn = ?1")
+void updateDataPublicacao(String isbn, LocalDate novaData);
+```
+
 ### Declarando atributos que aceitam apenas valores específicos
 - Neste caso, devemos usar enums e a anotação `@Enumarated`. Segue um exemplo:
 ```java
