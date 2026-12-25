@@ -352,6 +352,38 @@ private Autor autor;
 - Obs.: O método `saveAndFlush()` já envia para o banco de dados antes do final da transação, mas de qualquer forma o commit só será feito se der tudo certo no final. Caso algo dê errado, ocorrerá rollback do mesmo jeito.
   - O recomendado é usar esse método apenas quando necessário, o ideal é priorizar o uso do método `save`.
 - A anotação `@Transactional` é útil em contextos onde é importante garantir consistência (ou tudo é salvo ou nada é salvo no banco de dados).
+- Um método anotado com `@Transactional` deve sempre ser público.
+
+#### Estado da entidade e a necessidade de chamar o save dentro de transações
+- Quando a entidade já está no estado Managed e estamos dentro de um método anotado com `@Transactional`, não é preciso chamar o método `save` para salvar alterações no banco de dados, pois isso já é feito automaticamente pelo JPA ao fazer o commit no final da transação.
+  - Por exemplo, quando buscamos uma entidade no banco ela é alterada para o estado Managed. A partir daí, quaisquer alterações que fizermos nela serão persistidas no banco ao final da transação (caso tudo dê certo), sem precisar chamar o método `save`. Por exemplo:
+```java
+@Transactional
+public void atualizacaoSemChamarMetodoSave(){
+    var livroParaAtualizar =
+            livroRepository.findById(UUID.fromString("bdaec9de-432b-4082-a0cb-24b1ba4c829d")).orElse(null);
+
+    livroParaAtualizar.setDataPublicacao(LocalDate.of(2025, 1, 2));
+}
+```
+- Porém, caso a entidade tenha sido recém criada, ela estará no estado Transient, então será necessário chamar o `save`, mesmo estando dentro de métodos anotados com `@Transactional`, para que assim ela evolua para o estado Managed. A partir daí, mudanças que sejam feitas nela serão salvas automaticamente pelo JPA ao final da transação, quando for feito o commit. Dessa forma, não será necessário chamar o método `save` para salvar as alterações. Segue um exemplo:
+```java
+@Transactional
+public void criaAlteraLivroTransacional(){
+    Livro livro = new Livro();
+    livro.setIsbn("90887-84893");
+    livro.setPreco(BigDecimal.valueOf(202.87));
+    livro.setGenero(GeneroLivro.CIENCIA);
+    livro.setTitulo("Mistérios de Duna parte 2");
+    livro.setDataPublicacao(LocalDate.of(2025, 12, 11));
+
+    livroRepository.save(livro); // Aqui preciso chamar o save, pois a entidade está no estado Transient
+
+    livro.setDataPublicacao(LocalDate.of(2025, 12, 12)); // Essa atualização já será salva automaticamente no
+    // banco ao final da transação, não preciso chamar o save novamente aqui (lembrando que isso é válido porque
+    // o método está anotado com @Transactional)
+    }
+```
 
 ### Estados das entidades no Spring Data JPA
 - Entidade recém-criada: Transient

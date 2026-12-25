@@ -15,4 +15,14 @@ class TransacaoServiceTest {
         transacaoService.executar();
     }
 
+    @Test
+    void atualizarSemChamarSaveTest(){
+        transacaoService.atualizacaoSemChamarMetodoSave();
+    }
+
+    @Test
+    void criaAlteraLivroTransacionalTest(){
+        transacaoService.criaAlteraLivroTransacional();
+    }
+
 }
