@@ -114,4 +114,40 @@ class LivroRepositoryTest {
         lista.forEach(System.out::println);
     }
 
+    @Test
+    void listarLivrosComQueryJPQL(){
+        List<Livro> lista = repository.listarTodosOrdenadoTituloPreco();
+        lista.forEach(System.out::println);
+    }
+
+    @Test
+    void listarAutoresDosLivros(){
+        List<Autor> lista = repository.listarAutoresDosLivros();
+        lista.forEach(System.out::println);
+    }
+
+    @Test
+    void listarNomesDiferentesLivros(){
+        List<String> lista = repository.listarNomesDiferentesLivros();
+        lista.forEach(System.out::println);
+    }
+
+    @Test
+    void listarGeneroAutoresBrasileiros(){
+        List<String> generos = repository.listarGenerosAutoresBrasileiros();
+        generos.forEach(System.out::println);
+    }
+
+    @Test
+    void listarPorGeneroQueryParam(){
+        var resultado = repository.buscarPorGenero(GeneroLivro.FICCAO, "dataPublicacao");
+        resultado.forEach(System.out::println);
+    }
+
+    @Test
+    void listarPorGeneroQueryParamPositionalParameters(){
+        var resultado = repository.buscarPorGeneroPositionalParameters(GeneroLivro.FICCAO, "dataPublicacao");
+        resultado.forEach(System.out::println);
+    }
+
 }

@@ -37,9 +37,9 @@ public class Livro {
     /**
      * Muitos livros (esta classe) para um autor (atributo da chave estrangeira)
      */
-    @ManyToOne(
+    @ManyToOne//(
             //cascade = CascadeType.ALL,
-            fetch = FetchType.LAZY)
+            //fetch = FetchType.LAZY) -> O padrão para relacionamentos ManyToOne é FetchType.EAGER
     @JoinColumn(name = "id_autor") // O JoinColumn é a anotação que dá nome a colunas que fazem relacionamento entre
     // entidades
     private Autor autor; // Como está sendo feito um mapeamento objeto relacional, devemos indicar um objeto aqui, ao

@@ -218,6 +218,7 @@ findBy + nome do atributo com inicial maiúscula, para respeitar o padrão camel
 ```java
 List<Livro> findByTituloAndPreco(String titulo, BigDecimal preco);
 ```
+- Importante observar que a ordem dos parâmetros do método deve ser a mesma do nome dos parâmetros no nome do método.
 - A construção segue a mesma lógica anterior, apenas adiciona `And` entre os atributos, sempre respeitando o padrão camelCase.
 - Além disso, é possível criar consultas com `Or` ao invés de `And` (ou seja, serão retornados resultados que correspondam a pelo menos um dos critérios mencionados). Por exemplo:
 ```java
@@ -235,6 +236,55 @@ List<Livro> findByTituloOrIsbn(String titulo, String isbn);
 List<Livro> findByDataPublicacaoBetween(LocalDate inicio, LocalDate fim);
 ```
 
+### JPQL e anotação @Query
+- A anotação `@Query` permite que a gente escreva a consulta utilizando JPQL, ao invés de usar Query Methods
+  - O JPQL (Java Persistence Query Language) é uma espécie de SQL específico do JPA 
+  - O JPQL é muito parecido com o SQL, mas tem algumas coisas diferentes
+    - No JPQL, referenciamos as entidades e seus atributos, ao invés de tabelas e colunas do banco de dados (ver exemplo 1 abaixo)
+    - No JPQL, não precisamos mencionar o nome da coluna que faz o Join, só mencionamos o atributo correspondente (ver exemplo 2 abaixo)
+- Utilizar `@Query` é interessante para consultas grandes e complexas, pois o Query Method ficaria com um nome gigantesco, difícil de ler
+- Em métodos que irão usar `@Query` não é preciso seguir a convenção de nome dos Query Methods (`findBy`+ ...), é possível usar o nome que quisermos
+- Exemplo 1 (consulta simples sem Join):
+```java
+// select l.* from livro as l order by l.titulo, l.preco -> SQL equivalente
+@Query("select l from Livro as l order by l.titulo, l.preco")
+List<Livro> listarTodosOrdenadoTituloPreco();
+```
+- Exemplo 2 (consulta com Join):
+```java
+/**
+ * SQL equivalente ao JPQL abaixo:
+ * select distinct a.*
+ * from livro l
+ * join autor a on a.id = l.id_autor
+ */
+@Query("select distinct a from Livro l join l.autor a")
+List<Autor> listarAutoresDosLivros();
+```
+- Também é possível utilizar `@Query` para fazer consultas que retornem apenas alguns atributos da entidade, ao invés da entidade toda, conforme mostrado no exemplo abaixo:
+```java
+@Query("select distinct l.titulo from Livro l")
+List<String> listarNomesDiferentesLivros();
+```
+
+### JPQL e anotação @Query com parâmetros: Named e Positional Parameters
+- Existem duas formas de utilizar parâmetros no `@Query`: Named e Positional Parameters. Ambas abordagens produzem o mesmo resultado, qual utilizar vai depender do tamanho e complexidade da query que será construída.
+
+#### Named Parameters
+- Para fazer consultas com named parameters, é preciso usar a anotação `@Param` e mencionar o parâmetro na query. Segue um exemplo:
+```java
+@Query("select l from Livro l where l.genero = :nomeDoParametro order by :paramOrdenacao")
+List<Livro> buscarPorGenero(@Param("nomedoParametro") GeneroLivro generoLivro,
+                            @Param("paramOrdenacao") String nomePropriedade);
+```
+- Esta abordagem é recomendada para queries grandes e complexas, pois facilita bastante a leitura
+
+#### Positional Parameters
+- É uma abordagem mais simples, adequada para queries menores, pois não precisa usar a anotação `@Param` nem dar um nome para cada parâmetro. Segue um exemplo:
+```java
+@Query("select l from Livro l where l.genero = ?1 order by ?2")
+List<Livro> buscarPorGeneroPositionalParameters(GeneroLivro generoLivro, String nomePropriedade);
+```
 
 ### Declarando atributos que aceitam apenas valores específicos
 - Neste caso, devemos usar enums e a anotação `@Enumarated`. Segue um exemplo:
