@@ -347,6 +347,21 @@ private Autor autor;
 - Feito isso, quando criarmos um livro e associarmos a um autor que também será criado, não precisaremos chamar explicitamente o repository do Autor para salvá-lo no banco e depois chamar o repository do Livro para salvá-lo no banco. Como o Autor está em cascata com o Livro, basta chamar o repository do livro que ele vai salvar o próprio Livro e o Autor em cascata.
 - Apesar de simplificar um pouco o código, raramente se usa a opção cascade porque ela é perigosa: por exemplo, a exclusão de um livro pode causar a exclusão de um autor, o que pode não ser um comportamento desejado e levar a uma série de problemas em produção. Dessa forma, o mais comum é não usar o cascade e aplicar manualmente as operações em cada uma das entidades de um relacionamento.
 
+### Anotação @Transactional
+- Serve para abrir uma transação no banco de dados, o que significa que tudo será commitado só no final se tudo der certo. Caso qualquer coisa dê errado, ocorrerá rollback.
+- Obs.: O método `saveAndFlush()` já envia para o banco de dados antes do final da transação, mas de qualquer forma o commit só será feito se der tudo certo no final. Caso algo dê errado, ocorrerá rollback do mesmo jeito.
+  - O recomendado é usar esse método apenas quando necessário, o ideal é priorizar o uso do método `save`.
+- A anotação `@Transactional` é útil em contextos onde é importante garantir consistência (ou tudo é salvo ou nada é salvo no banco de dados).
+
+### Estados das entidades no Spring Data JPA
+- Entidade recém-criada: Transient
+- Executado o método `save`: Managed (ou seja, a entidade só é salva de verdade no banco de dados quando é feito o commit)
+- Feito o commit: Enviada para o banco de dados
+- Executado o método `findBy`: Managed
+- Executado o método `delete`: Removed
+- Executado um `save` ou `update` de algo onde foi executado o `delete` anteriormente: volta para Managed
+- Ou seja, as entidades podem estar em diferentes estados no Entity Manager antes de serem efetivamente salvas no banco de dados
+
 ------------------------------------------------------------------------------------------------------------------
 ## Lombok
 ### Anotação @Data do Lombok
