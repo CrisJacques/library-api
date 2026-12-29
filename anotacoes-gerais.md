@@ -409,6 +409,39 @@ public void criaAlteraLivroTransacional(){
 - AllArgsConstructor (gera construtor com todos os atributos da classe)
 
 ------------------------------------------------------------------------------------------------------------------
+## Spring Web (construção de APIs REST)
+- `@PostMapping` é o mesmo que fazer `@RequestMapping(method = RequestMethod.POST)`
+
+### Uso de DTOs
+- DTOs são muito usados para transferência de dados, e costumam residir na camada de controller apenas.
+- Para criação de DTOs podemos usar tanto classes normais quanto records.
+- Nos Records, os parâmetros do construtor vão direto ao lado do nome da classe, enquanto que nas classes normais há um construtor dedicado:
+  - Record:
+```java
+public record AutorDTO(String nome, LocalDate dataNascimento, String nacionalidade) {
+  //...
+}
+```
+  - Classe normal:
+```java
+public class AutorDTO {
+    public AutorDTO(String nome, LocalDate dataNascimento, String nacionalidade){
+      //...
+    }
+}
+```
+- O Record é uma classe imutável, ou seja, após a criação do objeto os valores dos atributos não podem ser modificados.
+  - Em outras palavras, os Records não possuem setters, apenas getters.
+  - Porém, no mais são classes como quaisquer outras, podemos incluir métodos dentro de Records normalmente.
+
+### Montando a URI do recurso recém criado
+```java
+// Montando a URI do recurso recém criado, pegando a URI da request feita e acrescentando o id no final
+URI location =
+        ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(autor.getId()).toUri();
+```
+
+------------------------------------------------------------------------------------------------------------------
 ## Testes no Spring
 - A anotação `@SpringBootTest` faz o Spring subir o contexto para executar os testes e poder injetar as dependências (a mesma coisa que a classe que tem o método `main` faz). Ela deve ser colocada em cada classe de testes.
 - Em cada método que será um teste devemos adicionar a anotação `@Test`.
