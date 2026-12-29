@@ -9,6 +9,7 @@ spring:
   jpa:
     show-sql: true
     hibernate:
-      ddl-auto: update
+#      ddl-auto: update -> a aplicação irá criar as tabelas automaticamente no banco de dados, caso elas não existam. Caso já existam, não fará nada.
+      ddl-auto: none # a criação das tabelas será feita manualmente, através de scripts SQL.
     properties:
       hibernate.format_sql: true
