@@ -24,4 +24,8 @@ public class AutorService {
         return repository.findById(id);
     }
 
+    public void deletarPorId(UUID id){
+        repository.deleteById(id);
+    }
+
 }
