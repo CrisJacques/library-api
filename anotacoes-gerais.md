@@ -479,6 +479,20 @@ public class AutorDTO {
 - O Record é uma classe imutável, ou seja, após a criação do objeto os valores dos atributos não podem ser modificados.
   - Em outras palavras, os Records não possuem setters, apenas getters.
   - Porém, no mais são classes como quaisquer outras, podemos incluir métodos dentro de Records normalmente.
+  - Inclusive um uso interessante de métodos dentro de Records são métodos estáticos que constroem variações do DTO para facilitar usos recorrentes. Por exemplo:
+```java
+public record ErroResposta(int status, String mensagem, List<ErroCampo> erros) {
+
+    public static ErroResposta respostaPadrao(String mensagem){
+        return new ErroResposta((HttpStatus.BAD_REQUEST.value()), mensagem, List.of());
+    }
+    
+    public static ErroResposta conflito(String mensagem){
+        return new ErroResposta(HttpStatus.CONFLICT.value(), mensagem, List.of());
+    }
+
+}
+```
 
 ### Montando a URI do recurso recém criado
 ```java
