@@ -88,6 +88,23 @@ netstat -aof | findstr 5432
 ```
 ------------------------------------------------------------------------------------------------------------------
 ## Spring Data JPA
+### Geração das tabelas de forma manual ou gerenciada pela aplicação
+- Para que as tabelas do banco de dados sejam geradas pela própria aplicação, através da leitura das anotações `@Entity` e etc, fazer a seguinte configuração:
+```yaml
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+```
+
+- Para que as tabelas do banco de dados sejam geradas manualmente a partir de scripts SQL, sem intervenção da aplicação, fazer a seguinte configuração:
+```yaml
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: none
+```
+
 ### Anotações JPA nas classes
 `@Entity`: Obrigatória para avisar que está sendo feito um mapeamento de entidade JPA. Se colocar só @Table não vai
 funcionar.
@@ -115,6 +132,35 @@ private BigDecimal preco;
 preco numeric(18,2) not null
 ```
 Ou seja, o `preco` terá 18 posições, onde 2 serão decimais (16 casas antes da vírgula e 2 depois).
+
+### Delegando ao Spring Data JPA a tarefa de inserir data de criação e atualização nos registros
+- Para isso, basta criar atributos na entidade para armazenar essas datas e utilizar uma das anotações abaixo.
+- Para inserir data de criação automaticamente, usar a anotação `@CreatedDate`:
+```java
+@CreatedDate
+@Column(name = "data_cadastro")
+private LocalDateTime dataCadastro;
+```
+- Para inserir data de atualização automaticamente, usar a anotação `@LastModifiedDate`:
+```java
+@LastModifiedDate
+@Column(name = "data_atualizacao")
+private LocalDateTime dataAtualizacao;
+```
+- Para ambos casos, o Spring Data JPA usará a data e hora atual para preencher o campo, quando for o caso de criação ou atualização do registro.
+- Para que essas anotações funcionem, é preciso adicionar `@EntityListeners(AuditingEntityListener.class)` logo acima do nome da classe (onde colocamos as anotações do Lombok).
+- E para que o EntityListener funcione, é preciso adicionar a anotação `@EnableJpaAuditing` na classe principal da aplicação:
+```java
+@SpringBootApplication
+@EnableJpaAuditing
+public class LibraryApiApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(LibraryApiApplication.class, args);
+    }
+
+}
+```
 
 ### Relacionamentos entre entidades
 - Como saber se uso @OneToMany ou @ManyToOne?
@@ -407,6 +453,53 @@ public void criaAlteraLivroTransacional(){
 ### Outras anotações do Lombok
 - NoArgsConstructor (gera construtor sem argumentos)
 - AllArgsConstructor (gera construtor com todos os atributos da classe)
+
+------------------------------------------------------------------------------------------------------------------
+## Spring Web (construção de APIs REST)
+- `@PostMapping` é o mesmo que fazer `@RequestMapping(method = RequestMethod.POST)`
+
+### Uso de DTOs
+- DTOs são muito usados para transferência de dados, e costumam residir na camada de controller apenas.
+- Para criação de DTOs podemos usar tanto classes normais quanto records.
+- Nos Records, os parâmetros do construtor vão direto ao lado do nome da classe, enquanto que nas classes normais há um construtor dedicado:
+  - Record:
+```java
+public record AutorDTO(String nome, LocalDate dataNascimento, String nacionalidade) {
+  //...
+}
+```
+  - Classe normal:
+```java
+public class AutorDTO {
+    public AutorDTO(String nome, LocalDate dataNascimento, String nacionalidade){
+      //...
+    }
+}
+```
+- O Record é uma classe imutável, ou seja, após a criação do objeto os valores dos atributos não podem ser modificados.
+  - Em outras palavras, os Records não possuem setters, apenas getters.
+  - Porém, no mais são classes como quaisquer outras, podemos incluir métodos dentro de Records normalmente.
+  - Inclusive um uso interessante de métodos dentro de Records são métodos estáticos que constroem variações do DTO para facilitar usos recorrentes. Por exemplo:
+```java
+public record ErroResposta(int status, String mensagem, List<ErroCampo> erros) {
+
+    public static ErroResposta respostaPadrao(String mensagem){
+        return new ErroResposta((HttpStatus.BAD_REQUEST.value()), mensagem, List.of());
+    }
+    
+    public static ErroResposta conflito(String mensagem){
+        return new ErroResposta(HttpStatus.CONFLICT.value(), mensagem, List.of());
+    }
+
+}
+```
+
+### Montando a URI do recurso recém criado
+```java
+// Montando a URI do recurso recém criado, pegando a URI da request feita e acrescentando o id no final
+URI location =
+        ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(autor.getId()).toUri();
+```
 
 ------------------------------------------------------------------------------------------------------------------
 ## Testes no Spring
